@@ -162,3 +162,11 @@
     });
   });
 })();
+
+/* Header: solid once scrolled */
+(function () {
+  var h = document.querySelector('.header');
+  if (!h) return;
+  function f() { h.classList.toggle('scrolled', window.scrollY > 40); }
+  f(); window.addEventListener('scroll', f, { passive: true });
+})();
