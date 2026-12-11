@@ -149,3 +149,16 @@
   // ---- footer year ----
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
+
+/* Module row arrows */
+(function () {
+  var row = document.getElementById('mods');
+  if (!row) return;
+  document.querySelectorAll('[data-scroll]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var card = row.querySelector('.mc');
+      var step = card ? card.getBoundingClientRect().width + 18 : 300;
+      row.scrollBy({ left: step * Number(b.getAttribute('data-scroll')), behavior: 'smooth' });
+    });
+  });
+})();
