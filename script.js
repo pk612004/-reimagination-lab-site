@@ -165,3 +165,33 @@
   // ---- footer year ----
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
+
+/* V6: step cycler + mini calculator */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cy = document.getElementById('cycler');
+  if (cy) {
+    var tabs = [].slice.call(cy.querySelectorAll('.cy-tab')), panes = [].slice.call(cy.querySelectorAll('.cy-pane'));
+    var i = 0, timer = null;
+    var go = function (n) {
+      i = n;
+      tabs.forEach(function (t, k) { t.classList.toggle('on', k === n); });
+      panes.forEach(function (p, k) { p.classList.toggle('on', k === n); });
+    };
+    var loop = function () { clearInterval(timer); if (!reduce) timer = setInterval(function () { go((i + 1) % tabs.length); }, 4500); };
+    tabs.forEach(function (t, k) { t.addEventListener('click', function () { go(k); loop(); }); });
+    loop();
+  }
+  var mh = document.getElementById('mc-h');
+  if (mh) {
+    var out = document.querySelector('output[for="mc-h"]'), v = document.getElementById('mc-v');
+    var inr = function (n) { return n >= 10000000 ? '₹' + (n / 10000000).toFixed(2).replace(/\.?0+$/, '') + ' Cr' : '₹' + (n / 100000).toFixed(1).replace(/\.0$/, '') + ' L'; };
+    var run = function () {
+      var h = +mh.value;
+      mh.style.setProperty('--p', ((h - mh.min) / (mh.max - mh.min) * 100) + '%');
+      out.textContent = h + ' hrs';
+      v.textContent = inr(h * 48 * (50000 / 160));
+    };
+    mh.addEventListener('input', run); run();
+  }
+})();
