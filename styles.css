@@ -696,3 +696,12 @@ html, body{ overflow-x:clip; }
   .zs-m b{ font-size:2.9rem; }
 }
 .cv6.oval .fb6.f2{ top:9%; bottom:auto; right:-14px; } @media (max-width:640px){ .cv6.oval .fb6.f2{ top:6%; right:-4px; } }
+
+/* USP as plain highlighted text at the top of the hero (replaces the round stamp) */
+.usp6{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 14px; }
+.zero6{ display:inline-flex; align-items:center; gap:12px; font-family:var(--display); font-weight:400; text-transform:uppercase; letter-spacing:.01em;
+  font-size:clamp(1.5rem,2.7vw,2.6rem); line-height:1; color:var(--ink-d); background:#fff; padding:12px 22px; border-radius:16px;
+  box-shadow:0 16px 34px -16px rgba(15,12,36,.6); transform:rotate(1.5deg); }
+.zero6 b{ font-weight:400; color:var(--p1); font-size:1.35em; line-height:.8; }
+.usp6 .first6{ transform:rotate(-1.5deg); }
+@media (max-width:640px){ .zero6{ font-size:1.35rem; padding:10px 14px; } }
