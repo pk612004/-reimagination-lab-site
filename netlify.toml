@@ -26,3 +26,25 @@
   for = "/videos/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Old pages were merged into the new 5-page site: send old links to the right page
+[[redirects]]
+  from = "/pricing.html"
+  to = "/programs.html"
+  status = 301
+[[redirects]]
+  from = "/curriculum.html"
+  to = "/programs.html"
+  status = 301
+[[redirects]]
+  from = "/build-wall.html"
+  to = "/agents.html"
+  status = 301
+[[redirects]]
+  from = "/toolkit.html"
+  to = "/agents.html"
+  status = 301
+[[redirects]]
+  from = "/faq.html"
+  to = "/about.html#faq"
+  status = 301
