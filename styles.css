@@ -1,4 +1,4 @@
-/* The Reimagination Lab: V5 design system
+/* ReNoKode: V5 design system
    Bright consulting style: purple gradient panels, condensed display headings,
    blob photos, sliding feature cards and light SVG animations. */
 
@@ -649,3 +649,7 @@ html, body{ overflow-x:clip; }
 .panel5 + .tick6{ margin-top:-30px; }
 .sec5.pull{ margin-top:0; padding-top:clamp(40px,5vw,64px); }
 @media (max-width:640px){ .shp{ display:none; } }
+
+/* ReNoKode wordmark: RE + NO (purple) + KODE */
+.brand b{ margin-left:0; }
+.mega span{ margin-left:0; }
