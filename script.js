@@ -212,3 +212,33 @@
   }, { rootMargin: '100px 0px' });
   els.forEach(function (el) { io.observe(el); });
 })();
+
+/* Billing: plan picker + Razorpay payment links.
+   Paste each Razorpay Payment Page / Payment Link URL below (Razorpay dashboard > Payment Pages). */
+var RAZORPAY_LINKS = {
+  '99':   '',
+  '999':  '',
+  '9999': ''
+};
+(function () {
+  var plans = document.querySelectorAll('.bl-plan');
+  if (!plans.length) return;
+  var q = new URLSearchParams(location.search).get('plan');
+  var pay = document.getElementById('bl-pay'), soon = document.getElementById('bl-soon');
+  var set = function (el) {
+    plans.forEach(function (p) { p.classList.toggle('on', p === el); });
+    el.querySelector('input').checked = true;
+    var price = '\u20B9' + el.dataset.price;
+    document.getElementById('bl-name').textContent = el.dataset.name;
+    document.getElementById('bl-per').textContent = el.dataset.per;
+    document.getElementById('bl-price').textContent = price;
+    document.getElementById('bl-pay-amt').textContent = price;
+    var url = RAZORPAY_LINKS[el.dataset.plan];
+    if (url) { pay.href = url; pay.removeAttribute('aria-disabled'); pay.classList.remove('off'); soon.hidden = true; }
+    else { pay.href = '#'; pay.setAttribute('aria-disabled', 'true'); pay.classList.add('off'); soon.hidden = false; }
+    if (history.replaceState) history.replaceState(null, '', '?plan=' + el.dataset.plan);
+  };
+  plans.forEach(function (p) { p.addEventListener('click', function () { set(p); }); });
+  pay.addEventListener('click', function (e) { if (pay.classList.contains('off')) e.preventDefault(); });
+  set(document.querySelector('.bl-plan[data-plan="' + q + '"]') || document.querySelector('.bl-plan[data-plan="9999"]'));
+})();
