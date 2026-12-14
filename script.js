@@ -191,7 +191,24 @@
       mh.style.setProperty('--p', ((h - mh.min) / (mh.max - mh.min) * 100) + '%');
       out.textContent = h + ' hrs';
       v.textContent = inr(h * 48 * (50000 / 160));
+      var card = mh.closest('.mini'); if (card) card.style.setProperty('--spd', (3.4 - (h - 5) / 195 * 2.5).toFixed(2) + 's');
     };
     mh.addEventListener('input', run); run();
   }
+})();
+
+/* Pause animations (CSS + SVG) in sections that are off screen, for smooth scrolling */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var els = [].slice.call(document.querySelectorAll('.hero6, .bot7, .pnl, .bento6, .b6, .cta5-in, .tm, .tabs, .steps5'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      var off = !en.isIntersecting;
+      en.target.classList.toggle('anim-off', off);
+      [].forEach.call(en.target.querySelectorAll('svg'), function (s) {
+        if (s.pauseAnimations) { off ? s.pauseAnimations() : s.unpauseAnimations(); }
+      });
+    });
+  }, { rootMargin: '100px 0px' });
+  els.forEach(function (el) { io.observe(el); });
 })();
