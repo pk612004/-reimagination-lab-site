@@ -1225,3 +1225,58 @@ body{ font-family:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif; letter
 .explore7 .b6-head .tag5{ color:#e3c27e; } .explore7 .b6-head .tag5::before{ background:#e3c27e; }
 .explore7 + .cta5, main:has(.explore7) + .cta5{ background:linear-gradient(180deg,#f5efe4 0%,rgba(250,248,244,0) 100%); }
 .explore7 .ex7:first-child{ box-shadow:0 0 0 1px rgba(227,194,126,.35), 0 30px 60px -30px rgba(0,0,0,.6); }
+
+/* =================== bubble pass: everything round — bubbles, capsules, circles, ovals =================== */
+:root{ --bub:clamp(34px,4vw,52px); }
+/* bubble gloss: soft top highlight so cards read as bubbles, not flat boxes */
+.pc, .panel.card, .calc5, .bars5, .hiw7 .cyc, .bl-plan, .tm, .console, .bx6:not(.ex7){ border-radius:var(--bub) !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7), inset 0 -14px 30px -18px rgba(163,122,44,.18), 0 26px 50px -36px rgba(28,26,23,.55) !important; }
+.pc.hot, .console, .calc5 .calc-out{ box-shadow:inset 0 2px 0 rgba(255,255,255,.12), 0 26px 50px -30px rgba(0,0,0,.6) !important; }
+.calc5{ overflow:hidden; } .calc5 .calc-out{ border-radius:0 !important; }
+.pc{ padding-left:clamp(22px,2vw,30px) !important; padding-right:clamp(22px,2vw,30px) !important; }
+/* dark page panels + footer: big bubble corners */
+.panel5 .pnl, .hero5 .pnl{ border-radius:0 0 clamp(48px,7vw,110px) clamp(48px,7vw,110px) !important; }
+.ftr6{ border-radius:clamp(48px,7vw,110px) clamp(48px,7vw,110px) 0 0 !important; }
+/* capsules (cylinders): rows, tabs, chips, inputs, buttons */
+.mods5 li, .tablist .tab, .cy-tab, .faq5 details, .row2 > *, .bl-trust span, .in5, .st5, .pill, .bl-best,
+.form5 input, .form5 select, .ff5 input, .ff5 select, .btn, .calc5 .row2 > *{ border-radius:999px !important; }
+.mods5 li{ padding-left:24px !important; padding-right:24px !important; }
+.tablist .tab{ padding-right:24px !important; }
+.faq5 details{ padding:0 26px !important; }
+.faq5 details[open]{ border-radius:36px !important; }
+/* circles: icon boxes, play buttons, numbers */
+.pc-ico, .tab .ti, .ff5 .ico-box, .mods5 .mn{ border-radius:50% !important; }
+.mods5 .mn{ width:38px; height:38px; display:grid; place-items:center; background:#f3ead8; flex:none; font-size:.95rem; }
+/* ovals: art windows and story videos */
+.cy-art{ border-radius:50% !important; }
+.vcard{ border-radius:999px !important; padding:6px !important; }
+.vcard .vframe{ border-radius:999px !important; overflow:hidden; }
+.vcard .vl{ left:50% !important; transform:translateX(-50%); bottom:18% !important; text-align:center; }
+/* team photos already circular blobs; cards become bubbles */
+.team5 .tm{ padding-top:34px !important; }
+.vcard .vl{ left:auto !important; transform:none; bottom:auto !important; } .vcard .vplay{ align-items:center !important; justify-content:flex-end !important; padding-bottom:16% !important; text-align:center; gap:8px; }
+.vcard.playing, .vcard.playing .vframe{ border-radius:40px !important; transition:border-radius .4s; }
+
+/* calculator: inputs in a bubble, results in a big dark circle with round stat coins */
+.calc5{ background:none !important; border:0 !important; box-shadow:none !important; overflow:visible !important; border-radius:0 !important;
+  grid-template-columns:minmax(0,1fr) auto !important; align-items:center; gap:0; }
+.calc5 .calc-in{ background:#fff; border:1px solid var(--line); border-radius:var(--bub) 0 0 var(--bub); margin-right:-70px; padding:clamp(30px,3.4vw,48px) calc(70px + clamp(24px,3vw,44px)) clamp(30px,3.4vw,48px) clamp(30px,3.4vw,48px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 26px 50px -36px rgba(28,26,23,.55); }
+.calc5 .calc-out{ position:relative; z-index:1; width:clamp(440px,38vw,560px); aspect-ratio:1; border-radius:50% !important; padding:13% 15% !important;
+  justify-items:center; text-align:center; gap:12px !important;
+  box-shadow:0 0 0 10px rgba(227,194,126,.18), 0 30px 60px -24px rgba(0,0,0,.55) !important; }
+.calc5 .calc-out .big{ line-height:1; }
+.calc5 .calc-out .row2{ grid-template-columns:auto auto !important; gap:14px !important; justify-content:center; }
+.calc5 .calc-out .row2 > div{ width:clamp(96px,8vw,116px); aspect-ratio:1; border-radius:50% !important; padding:8px !important; display:grid; place-content:center; text-align:center; gap:0; }
+.calc5 .calc-out .row2 b{ font-size:1rem; }
+.calc5 .calc-out .row2 span{ font-size:.68rem; line-height:1.2; }
+.calc5 .calc-out .btn{ width:auto; padding-left:26px; padding-right:26px; }
+.calc5 .calc-out .fine{ font-size:.66rem !important; max-width:92%; margin:0; line-height:1.4; }
+@media (max-width:900px){
+  .calc5{ grid-template-columns:1fr !important; }
+  .calc5 .calc-in{ margin:0 0 -60px; border-radius:var(--bub) var(--bub) 0 0; padding:28px 24px 90px; }
+  .calc5 .calc-out{ width:min(100%,460px); justify-self:center; padding:15% 13% !important; }
+}
+@media (max-width:480px){ .calc5 .calc-out{ aspect-ratio:auto; border-radius:48px !important; padding:34px 22px !important; } }
+.pnl-bill .bl-plans{ gap:clamp(22px,2.4vw,36px) !important; } .pnl-bill .bl-plan{ padding:26px 24px !important; } .pnl-bill .bl-plan .bl-price{ margin:12px 0 14px; } .pnl-bill .bl-plan ul{ margin-top:14px; gap:10px; }
+.pnl-bill .pnl-txt{ max-width:none !important; width:100%; } .pnl-bill .bl-plans{ gap:clamp(28px,3vw,48px) !important; } .pnl-bill{ column-gap:clamp(36px,4vw,64px) !important; }

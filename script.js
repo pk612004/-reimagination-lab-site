@@ -242,3 +242,40 @@ var RAZORPAY_LINKS = {
   pay.addEventListener('click', function (e) { if (pay.classList.contains('off')) e.preventDefault(); });
   set(document.querySelector('.bl-plan[data-plan="' + q + '"]') || document.querySelector('.bl-plan[data-plan="9999"]'));
 })();
+
+/* ---- smooth wheel scrolling (mouse wheel glides instead of jumping in steps) ---- */
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var touchOnly=window.matchMedia&&window.matchMedia('(hover: none)').matches;
+  if(reduce||touchOnly) return;
+  var root=document.documentElement, target=window.scrollY, cur=window.scrollY, running=false, ease=0.11;
+  function maxY(){ return Math.max(0,root.scrollHeight-window.innerHeight); }
+  function canScroll(el,dy){
+    while(el&&el!==document.body&&el!==root){
+      var s=getComputedStyle(el), oy=s.overflowY;
+      if((oy==='auto'||oy==='scroll')&&el.scrollHeight>el.clientHeight+1){
+        if(dy>0&&el.scrollTop+el.clientHeight<el.scrollHeight-1) return true;
+        if(dy<0&&el.scrollTop>0) return true;
+      }
+      el=el.parentElement;
+    }
+    return false;
+  }
+  function step(){
+    cur+= (target-cur)*ease;
+    if(Math.abs(target-cur)<0.5){ cur=target; running=false; }
+    window.scrollTo({top:cur,behavior:'instant'});
+    if(running) requestAnimationFrame(step);
+  }
+  window.addEventListener('wheel',function(e){
+    if(e.ctrlKey||e.defaultPrevented||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    if(canScroll(e.target,e.deltaY)) return;
+    var dy=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?window.innerHeight:1);
+    e.preventDefault();
+    if(!running){ cur=window.scrollY; target=cur; }
+    target=Math.max(0,Math.min(maxY(),target+dy));
+    if(!running){ running=true; root.style.scrollBehavior='auto'; requestAnimationFrame(step); }
+  },{passive:false});
+  // keyboard, scrollbar drag, anchor links: follow the real position when we are not animating
+  window.addEventListener('scroll',function(){ if(!running){ cur=target=window.scrollY; root.style.scrollBehavior=''; } },{passive:true});
+})();
