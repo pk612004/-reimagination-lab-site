@@ -57,7 +57,13 @@
     renderer.toneMappingExposure = 1.15;
     renderer.shadowMap.enabled = !coarse;
     renderer.shadowMap.type = T.PCFShadowMap;
-    var dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75);
+    renderer.shadowMap.autoUpdate = false;
+    /* start at a size laptops can hold, so the resolution rarely has to change later */
+    var quality = 1, sized = '';
+    var ratio = function () {
+      var most = Math.sqrt((coarse ? 0.9e6 : 1.5e6) / Math.max(1, root.clientWidth * window.innerHeight));
+      return Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75, Math.max(0.8, most)) * quality;
+    };
 
     var scene = new T.Scene(), CAM = 16;
     var camera = new T.PerspectiveCamera(32, 1, 0.1, 80);
@@ -374,7 +380,8 @@
     var hero = document.querySelector('.hero6, .panel5, .hero5'), slot = document.querySelector('.bot7-svg');
     function layout() {
       W = root.clientWidth; H = window.innerHeight;
-      renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+      var dpr = ratio(), id = W + 'x' + H + '@' + dpr;
+      if (id !== sized) { sized = id; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); }
       camera.aspect = W / H; camera.updateProjectionMatrix();
       wpp = 2 * CAM * Math.tan(camera.fov * Math.PI / 360) / H;
       var y0 = window.scrollY, r = (hero || body).getBoundingClientRect(), top = r.top + y0;
@@ -396,7 +403,7 @@
     var mix = function (a, b, k) { return a + (b - a) * k; };
 
     function frame(t, dt) {
-      var prev = sm.s; sm.s += (window.scrollY - sm.s) * (reduce ? 1 : 0.14); sm.v = sm.s - prev;
+      var prev = sm.s; sm.s += (window.scrollY - sm.s) * (reduce ? 1 : 1 - Math.exp(-dt * 14)); sm.v = sm.s - prev;
       sm.x += (ptr.x - sm.x) * 0.06; sm.y += (ptr.y - sm.y) * 0.06;
       /* phones: the model scrolls with its slot first, then fades into the background */
       var from = small() ? Math.max(0, anchor.y - H * 0.4) : 0;
@@ -429,20 +436,23 @@
         if (arr[q] > 7) arr[q] -= 14; else if (arr[q] < -7) arr[q] += 14;
       }
       dg.attributes.position.needsUpdate = true;
+      /* shadows move slowly: every second frame is enough */
+      if (dt === 0 || (tick = !tick)) renderer.shadowMap.needsUpdate = key.castShadow;
       renderer.render(scene, camera);
     }
 
     /* ---------- run ---------- */
-    var raf = 0, lastT = 0, clock = 0, slow = 0, count = 0;
+    var raf = 0, tick = false, lastT = 0, clock = 0, slow = 0, count = 0;
     function loop(now) {
       raf = requestAnimationFrame(loop);
       var real = lastT ? (now - lastT) / 1000 : 0.016, dt = Math.min(0.05, real); lastT = now; clock += dt;
       frame(clock, dt);
       /* slow device: lower the resolution step by step, then drop shadows */
       if (real < 0.5) { slow += real; count++; }
-      if (count === 50) {
-        if (slow / count > 0.027) {
-          if (dpr > 0.8) { dpr = Math.max(0.75, dpr * 0.78); layout(); }
+      /* only between scrolls, because resizing the canvas costs a visible hitch */
+      if (count >= 50 && Math.abs(sm.v) < 0.05) {
+        if (slow / count > 0.024) {
+          if (quality > 0.6) { quality *= 0.8; layout(); }
           else if (key.castShadow) key.castShadow = false;
         }
         slow = count = 0;

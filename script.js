@@ -248,7 +248,7 @@ var RAZORPAY_LINKS = {
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var touchOnly=window.matchMedia&&window.matchMedia('(hover: none)').matches;
   if(reduce||touchOnly) return;
-  var root=document.documentElement, target=window.scrollY, cur=window.scrollY, running=false, ease=0.11;
+  var root=document.documentElement, target=window.scrollY, cur=window.scrollY, running=false, last=0, lastWheel=0, pad=false;
   function maxY(){ return Math.max(0,root.scrollHeight-window.innerHeight); }
   function canScroll(el,dy){
     while(el&&el!==document.body&&el!==root){
@@ -261,20 +261,27 @@ var RAZORPAY_LINKS = {
     }
     return false;
   }
-  function step(){
-    cur+= (target-cur)*ease;
+  function step(now){
+    if(!running) return;
+    /* time based, so it feels the same at 60, 120 or 144 Hz */
+    var dt=last?Math.min(0.05,(now-last)/1000):0.016; last=now;
+    cur+= (target-cur)*(1-Math.exp(-dt*10));
     if(Math.abs(target-cur)<0.5){ cur=target; running=false; }
     window.scrollTo({top:cur,behavior:'instant'});
     if(running) requestAnimationFrame(step);
   }
   window.addEventListener('wheel',function(e){
     if(e.ctrlKey||e.defaultPrevented||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    /* touchpads already glide on their own: leave those gestures to the browser */
+    if(e.timeStamp-lastWheel>180) pad=e.deltaMode===0&&(Math.abs(e.deltaY)<50||e.deltaX!==0);
+    lastWheel=e.timeStamp;
+    if(pad){ running=false; root.style.scrollBehavior='auto'; return; }
     if(canScroll(e.target,e.deltaY)) return;
     var dy=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?window.innerHeight:1);
     e.preventDefault();
     if(!running){ cur=window.scrollY; target=cur; }
     target=Math.max(0,Math.min(maxY(),target+dy));
-    if(!running){ running=true; root.style.scrollBehavior='auto'; requestAnimationFrame(step); }
+    if(!running){ running=true; last=0; root.style.scrollBehavior='auto'; requestAnimationFrame(step); }
   },{passive:false});
   // keyboard, scrollbar drag, anchor links: follow the real position when we are not animating
   window.addEventListener('scroll',function(){ if(!running){ cur=target=window.scrollY; root.style.scrollBehavior=''; } },{passive:true});

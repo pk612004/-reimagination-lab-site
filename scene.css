@@ -1,7 +1,9 @@
 /* ReNoKode 3D theme: loaded after styles.css.
    Dark page, transparent sections, so the fixed 3D scene (scene.js) shows through everywhere. */
 html{ background:#0d0c0b; }
-body{ background:radial-gradient(1100px 700px at 85% 0%,rgba(212,173,98,.10),transparent 65%),radial-gradient(900px 700px at 0% 100%,rgba(60,96,190,.09),transparent 65%),#0d0c0b fixed; color:#f4eee2; }
+body{ background:#0d0c0b; color:#f4eee2; }
+/* own fixed layer: a fixed background on body itself repaints the whole page on every scroll frame */
+body::before{ content:""; position:fixed; inset:0; z-index:0; pointer-events:none; will-change:transform; background:radial-gradient(1100px 700px at 85% 0%,rgba(212,173,98,.10),transparent 65%),radial-gradient(900px 700px at 0% 100%,rgba(60,96,190,.09),transparent 65%); }
 #scene3d{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; animation:s3d-in 1.1s ease-out; }
 @keyframes s3d-in{ from{ filter:brightness(0); } to{ filter:brightness(1); } }
 main, .cta5, .ftr{ position:relative; z-index:1; }
@@ -43,8 +45,9 @@ main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,19
 @media (max-width:980px){ .panel5 .pnl{ padding-bottom:330px; } }
 
 /* home: the 3D robot replaces the flat one once it is running */
-.bot7-svg{ transition:opacity .5s; }
-.s3d-on .bot7-svg{ opacity:0; }
+.bot7-svg{ transition:opacity .5s, visibility 0s .5s; }
+.s3d-on .bot7-svg{ opacity:0; visibility:hidden; }
+.s3d-on .bot7-svg *{ animation:none !important; }
 .hero6-txt h1, .sub6{ text-shadow:0 2px 24px rgba(0,0,0,.6); }
 
 /* dark glass cards */
@@ -63,7 +66,7 @@ main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,19
 
 /* depth: cards swing in and tilt towards the pointer (scene.js) */
 .ex7s, .pcs, .team5, .vt-row, .bl-plans, .two5, .nx5{ perspective:1100px; }
-.tilt3{ will-change:rotate; }
+.tilt3:hover{ will-change:rotate; }
 @media (prefers-reduced-motion:no-preference){
   .js .ex7.in, .js .pc.in, .js .tm.in, .js .vcard.in, .js .bars5.in, .js .calc5.in{ animation:swing3 1s cubic-bezier(.2,.7,.2,1) backwards; }
   @keyframes swing3{ from{ rotate:1 .25 0 32deg; translate:0 50px; } to{ rotate:1 .25 0 0deg; translate:0 0; } }
@@ -108,3 +111,11 @@ main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,19
   .bc7.c3{ top:44%; } .bc7.c4{ top:50%; } .bc7.c2{ top:22%; }
   .bot7 .cv6-cap{ margin-top:44px; }
 }
+/* same dashed ring as before, drawn as an image: a dashed round CSS border stalls Chrome when it first scrolls in */
+.ex7::after{ border:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Ccircle cx='150' cy='150' r='149' fill='none' stroke='%23c9a45c' stroke-opacity='.55' stroke-width='1.4' stroke-dasharray='4.5 4.5'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+/* 55 to 10 bars: grow with a GPU transform instead of repainting a clipped width on every frame */
+.trk{ overflow:visible; }
+.trk i.before{ width:100%; } .trk i.after{ width:18.2%; }
+.trk i{ transform:scaleX(0); transform-origin:0 50%; transition:transform 1.6s cubic-bezier(.2,.7,.2,1) !important; }
+.bars5.in .trk i{ transform:none; }
+.bars5.in .trk i.after{ transition-delay:.4s !important; }
