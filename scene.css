@@ -4,8 +4,9 @@ html{ background:#0d0c0b; }
 body{ background:#0d0c0b; color:#f4eee2; }
 /* own fixed layer: a fixed background on body itself repaints the whole page on every scroll frame */
 body::before{ content:""; position:fixed; inset:0; z-index:0; pointer-events:none; will-change:transform; background:radial-gradient(1100px 700px at 85% 0%,rgba(212,173,98,.10),transparent 65%),radial-gradient(900px 700px at 0% 100%,rgba(60,96,190,.09),transparent 65%); }
-#scene3d{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; animation:s3d-in 1.1s ease-out; }
-@keyframes s3d-in{ from{ filter:brightness(0); } to{ filter:brightness(1); } }
+#scene3d{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; visibility:hidden; }
+.s3d-on #scene3d{ visibility:visible; animation:s3d-in .45s ease-out; }
+@keyframes s3d-in{ from{ opacity:0; } }
 main, .cta5, .ftr{ position:relative; z-index:1; }
 
 /* colours for everything that sits directly on the dark page */
@@ -44,10 +45,19 @@ main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,19
 }
 @media (max-width:980px){ .panel5 .pnl{ padding-bottom:330px; } }
 
-/* home: the 3D robot replaces the flat one once it is running */
-.bot7-svg{ transition:opacity .5s, visibility 0s .5s; }
-.s3d-on .bot7-svg{ opacity:0; visibility:hidden; }
-.s3d-on .bot7-svg *{ animation:none !important; }
+/* a still of each 3D model shows at once; the live scene fades in over it in the same place.
+   The stills have a 1.25x margin, so their box is 1.25x the space scene.js fits the model into. */
+.bot7-img{ display:block; width:100%; height:100%; object-fit:contain; transform:scale(1.275); transition:opacity .45s; }
+.s3d-on .bot7-img{ opacity:0; }
+.pg-programs{ --still:url(images/3d/programs.webp); } .pg-agents{ --still:url(images/3d/agents.webp); }
+.pg-stories{ --still:url(images/3d/stories.webp); } .pg-about{ --still:url(images/3d/about.webp); }
+.pg-success{ --still:url(images/3d/success.webp); }
+.panel5, .pg-success .hero5{ position:relative; overflow-x:clip; }
+.panel5 .wrap, .pg-success .hero5 .wrap{ position:relative; z-index:1; }
+.panel5::after, .pg-success .hero5::after{ content:""; position:absolute; z-index:0; pointer-events:none; left:73.5%; top:50%; width:56.25%; height:115%; transform:translate(-50%,-50%); background:var(--still) center/contain no-repeat; transition:opacity .45s; }
+.pg-success .hero5::after{ left:82%; top:52%; width:37.5%; height:100%; }
+@media (max-width:980px){ .panel5::after, .pg-success .hero5::after{ left:50%; top:calc(100% - 165px); width:115%; height:388px; } }
+.s3d-on .panel5::after, .s3d-on .hero5::after{ opacity:0; }
 .hero6-txt h1, .sub6{ text-shadow:0 2px 24px rgba(0,0,0,.6); }
 
 /* dark glass cards */
@@ -71,7 +81,7 @@ main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,19
   .js .ex7.in, .js .pc.in, .js .tm.in, .js .vcard.in, .js .bars5.in, .js .calc5.in{ animation:swing3 1s cubic-bezier(.2,.7,.2,1) backwards; }
   @keyframes swing3{ from{ rotate:1 .25 0 32deg; translate:0 50px; } to{ rotate:1 .25 0 0deg; translate:0 0; } }
 }
-@media (prefers-reduced-motion:reduce){ #scene3d{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .s3d-on #scene3d{ animation:none; } }
 
 /* fit and finish */
 .skip{ color:#1c1a17; }
@@ -93,7 +103,6 @@ main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,19
 @media (min-width:1101px){
   .hero6-in{ padding-top:24px; padding-bottom:40px; row-gap:0; }
   .bot7{ aspect-ratio:400/300; max-width:680px; }
-  .bot7-svg{ width:100%; height:100%; }
 }
 @media (max-width:980px){ .pnl-ok{ padding-bottom:340px !important; } }
 
@@ -119,3 +128,10 @@ main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,19
 .trk i{ transform:scaleX(0); transform-origin:0 50%; transition:transform 1.6s cubic-bezier(.2,.7,.2,1) !important; }
 .bars5.in .trk i{ transform:none; }
 .bars5.in .trk i.after{ transition-delay:.4s !important; }
+/* lighter first paint: these two redraw on every frame while the page is still loading */
+.res6 b{ animation:none; background-position:50% 0; }
+@media (max-width:640px){ .bot7-img{ grid-column:1/-1; height:auto; aspect-ratio:400/330; } }
+/* home hero: effects that are barely visible on the dark page but slow down the very first visit */
+.hero6 *{ text-shadow:none !important; }
+.hero6 .live{ animation:none; }
+.hero6 .rise{ animation:none; opacity:1; transform:none; }

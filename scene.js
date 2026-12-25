@@ -6,7 +6,7 @@
      stories         a 60-minute clock that drops from 55 to 10
      about           the three-node logo
      join/success    waving robot
-   The site works without it: no WebGL = dark theme only, and the old SVG robot stays. */
+   The site works without it: no WebGL = dark theme only, and the still picture of the model (images/3d) stays. */
 (function () {
   'use strict';
   var root = document.documentElement, body = document.body;
@@ -31,11 +31,10 @@
   /* ---------- load three.js after the page itself is ready ---------- */
   var me = document.currentScript, base = me ? me.src.replace(/scene\.js.*$/, '') : '';
   var load = function () {
-    var probe = document.createElement('canvas');
-    if (!window.WebGL2RenderingContext || !probe.getContext('webgl2')) return;
+    if (!window.WebGL2RenderingContext) return;
     var s = document.createElement('script');
-    s.src = base + 'vendor/three.min.js?v=188';
-    s.onload = function () { try { start(window.THREE); } catch (err) { fail(err); } };
+    s.src = base + 'vendor/three.min.js?v=188b'; s.async = true;
+    s.onload = function () { start(window.THREE).catch(fail); };
     document.head.appendChild(s);
   };
   var fail = function (err) {
@@ -43,9 +42,33 @@
     var c = document.getElementById('scene3d'); if (c) c.remove();
     if (window.console) console.warn('3D scene off:', err);
   };
-  if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
 
-  function start(T) {
+  /* Setting up 3D is heavy. It is cut into steps, and each step waits for a pause in scrolling,
+     so it can never freeze the page under the visitor's finger. */
+  var lastMove = 0;
+  var moved = function () { lastMove = performance.now(); };
+  ['scroll', 'wheel', 'touchmove'].forEach(function (n) { window.addEventListener(n, moved, { passive: true }); });
+  var breathe = function () {
+    return new Promise(function (ok) {
+      (function wait() {
+        if (performance.now() - lastMove < 160) return setTimeout(wait, 60);
+        /* two quick frames in a row: the browser is not still busy with something else */
+        requestAnimationFrame(function (a) { requestAnimationFrame(function (b) { b - a < 45 ? setTimeout(ok, 0) : setTimeout(wait, 60); }); });
+      })();
+    });
+  };
+
+  var envReady = new Promise(function (ok, no) {
+    /* a script, not an image file, so it also works when index.html is opened by double-click */
+    var e = document.createElement('script'); e.async = true; e.src = base + 'vendor/env.js?v=1'; e.onerror = no;
+    e.onload = function () { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = window.RNK_ENV; };
+    document.head.appendChild(e);
+  });
+  envReady.catch(function () {});
+  load();
+
+  async function start(T) {
+    await breathe();
     var page = (body.className.match(/pg-(\w+)/) || [])[1] || 'home';
     var small = function () { return window.innerWidth <= 980; };
     var canvas = document.createElement('canvas');
@@ -53,6 +76,7 @@
     body.insertBefore(canvas, body.firstChild);
 
     var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.debug.checkShaderErrors = false; /* the check forces a slow synchronous compile */
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.shadowMap.enabled = !coarse;
@@ -68,10 +92,35 @@
     var scene = new T.Scene(), CAM = 16;
     var camera = new T.PerspectiveCamera(32, 1, 0.1, 80);
     camera.position.z = CAM;
-    var pm = new T.PMREMGenerator(renderer);
-    scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture;
+    /* reflections: baked ahead of time into vendor/env.js (RGB on top, exponent below; 4 blur levels of a
+       64px cube). Building them in the browser froze the first visit for more than half a second. */
+    var img = await envReady;
+    var ec = document.createElement('canvas'); ec.width = img.width; ec.height = img.height;
+    var ex = ec.getContext('2d', { willReadFrequently: true }); ex.drawImage(img, 0, 0);
+    var ed = ex.getImageData(0, 0, ec.width, ec.height).data, below = ec.width * ec.height * 2;
+    var env = new T.WebGLCubeRenderTarget(64, { type: T.HalfFloatType, generateMipmaps: false, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
+    [64, 32, 16, 8].forEach(function (z) { env.texture.mipmaps.push({ width: z, height: z }); });
+    env.texture.isPMREMTexture = true;
+    renderer.initRenderTarget(env);
+    var gl = renderer.getContext(), rowY = 0;
+    gl.bindTexture(gl.TEXTURE_CUBE_MAP, renderer.properties.get(env.texture).__webglTexture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    [64, 32, 16, 8].forEach(function (z, lod) {
+      for (var f = 0; f < 6; f++) {
+        var px = new Uint16Array(z * z * 4);
+        for (var i = 0; i < z * z; i++) {
+          var o = ((rowY + (i / z | 0)) * ec.width + f * z + i % z) * 4, m = Math.pow(2, ed[o + below] - 128) / 255;
+          for (var k = 0; k < 3; k++) px[i * 4 + k] = T.DataUtils.toHalfFloat(ed[o + k] * m);
+          px[i * 4 + 3] = 15360;
+        }
+        gl.texSubImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, lod, 0, 0, z, z, gl.RGBA, gl.HALF_FLOAT, px);
+      }
+      rowY += z;
+    });
+    renderer.resetState();
+    scene.environment = env.texture;
     scene.environmentIntensity = 0.42;
-    pm.dispose();
+    await breathe();
 
     /* ---------- materials ---------- */
     var std = function (c, m, r, o) { return new T.MeshStandardMaterial(Object.assign({ color: c, metalness: m, roughness: r }, o || {})); };
@@ -377,7 +426,7 @@
     /* ---------- placement ---------- */
     var formPage = page === 'join' || page === 'bill';
     var W, H, wpp, anchor, heroH = 1, scrollMax = 1;
-    var hero = document.querySelector('.hero6, .panel5, .hero5'), slot = document.querySelector('.bot7-svg');
+    var hero = document.querySelector('.hero6, .panel5, .hero5'), slot = document.querySelector('.bot7-img');
     function layout() {
       W = root.clientWidth; H = window.innerHeight;
       var dpr = ratio(), id = W + 'x' + H + '@' + dpr;
@@ -387,7 +436,8 @@
       var y0 = window.scrollY, r = (hero || body).getBoundingClientRect(), top = r.top + y0;
       heroH = Math.max(1, r.height); scrollMax = Math.max(1, root.scrollHeight - H);
       if (slot && slot.getBoundingClientRect().width) {
-        var b = slot.getBoundingClientRect(); anchor = { x: b.left + b.width / 2, y: b.top + y0 + b.height * 0.5, w: b.width * (small() ? 0.98 : 1.04), h: b.height * 1.02 };
+        var b = slot.getBoundingClientRect(); /* the picture is drawn 1.275x its slot; 0.8 brings that back to the 1.02x used here */
+        anchor = { x: b.left + b.width / 2, y: b.top + y0 + b.height * 0.5, w: b.width * 0.8, h: b.height * 0.8 };
       } else if (page === 'success') {
         anchor = small() ? { x: W / 2, y: top + heroH - 165, w: W * 0.92, h: 310 } : { x: W * 0.82, y: top + heroH * 0.52, w: W * 0.3, h: heroH * 0.8 };
       } else if (formPage) {
@@ -442,7 +492,7 @@
     }
 
     /* ---------- run ---------- */
-    var raf = 0, tick = false, lastT = 0, clock = 0, slow = 0, count = 0;
+    var raf = 0, tick = false, lastT = 0, clock = 1.2, slow = 0, count = 0;
     function loop(now) {
       raf = requestAnimationFrame(loop);
       var real = lastT ? (now - lastT) / 1000 : 0.016, dt = Math.min(0.05, real); lastT = now; clock += dt;
@@ -461,9 +511,14 @@
     var play = function () { if (!raf && !reduce && !document.hidden) { lastT = 0; raf = requestAnimationFrame(loop); } };
     var stop = function () { cancelAnimationFrame(raf); raf = 0; };
 
-    var begin = function () {
+    var begin = async function () {
+      await breathe();
       model = B[pick[page] || 'home'](); stage.add(model.group);
-      layout(); frame(1.2, 0); root.classList.add('s3d-on');
+      layout();
+      await breathe();
+      if (renderer.compileAsync) await renderer.compileAsync(scene, camera); /* shaders build off the main thread */
+      await breathe();
+      frame(1.2, 0); root.classList.add('s3d-on');
       document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
       canvas.addEventListener('webglcontextlost', function () { stop(); fail('context lost'); });
       var still = function () { if (reduce) frame(1.2, 0); };
@@ -472,8 +527,8 @@
       if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(body);
       play();
     };
-    var go = function () { try { begin(); } catch (err) { stop(); fail(err); } };
     /* labels are drawn with the site font, so wait for it */
-    if (document.fonts && document.fonts.load) document.fonts.load('800 40px "League Spartan"').then(go, go); else go();
+    if (document.fonts && document.fonts.load) await document.fonts.load('800 40px "League Spartan"').catch(function () {});
+    try { await begin(); } catch (err) { stop(); throw err; }
   }
 })();

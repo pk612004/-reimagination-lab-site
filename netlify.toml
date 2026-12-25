@@ -16,6 +16,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# 3D library: the ?v= number changes when it is updated, so cache for a year
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Photos and testimonial videos: cache for a week
 [[headers]]
   for = "/images/*"
