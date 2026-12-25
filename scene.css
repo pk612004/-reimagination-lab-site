@@ -1,0 +1,110 @@
+/* ReNoKode 3D theme: loaded after styles.css.
+   Dark page, transparent sections, so the fixed 3D scene (scene.js) shows through everywhere. */
+html{ background:#0d0c0b; }
+body{ background:radial-gradient(1100px 700px at 85% 0%,rgba(212,173,98,.10),transparent 65%),radial-gradient(900px 700px at 0% 100%,rgba(60,96,190,.09),transparent 65%),#0d0c0b fixed; color:#f4eee2; }
+#scene3d{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; animation:s3d-in 1.1s ease-out; }
+@keyframes s3d-in{ from{ filter:brightness(0); } to{ filter:brightness(1); } }
+main, .cta5, .ftr{ position:relative; z-index:1; }
+
+/* colours for everything that sits directly on the dark page */
+main, .cta5{ --ink:#f6f0e4; --ink-2:#ddd4c4; --muted:#bdb3a1; --line:rgba(227,194,126,.2); --soft:rgba(255,255,255,.07); --bg:#0d0c0b; --violet:rgba(227,194,126,.16); --violet-t:#f0d79a; color:var(--ink); }
+/* parts that stay light keep the original colours */
+.form5, .bc7, .tools6, .cv6-tag, .zero6, .first6, .btn.white, .btn.grad, .bl-best, .ribbon5, .st5, .pill.green{ --ink:#1c1a17; --ink-2:#3d3a35; --muted:#6e695f; --line:#ece6db; --soft:#f7f4ee; --violet:#f3ead6; --violet-t:#1a1917; }
+.form5{ color:#1c1a17; }
+
+/* header */
+.hdr{ background:rgba(16,15,13,.985) !important; border-color:rgba(227,194,126,.16) !important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.hdr .brand, .hdr .nav a:not(.nav-cta){ color:#f4eee2; }
+.hdr .nav a:not(.nav-cta):hover, .hdr .nav a[aria-current="page"]{ background:rgba(227,194,126,.12); color:#f0d79a; }
+.menu-btn{ background:#24211d; border-color:rgba(227,194,126,.3); }
+.menu-btn span, .menu-btn span::before, .menu-btn span::after{ background:#f4eee2; }
+.menu-btn[aria-expanded="true"] span{ background:transparent; }
+@media (max-width:980px){ .nav{ background:#171513 !important; border-color:rgba(227,194,126,.2) !important; } }
+
+/* sections let the scene through */
+.hero6, .panel5 .pnl, .hero5 .pnl, .explore7, .sec5, .sec5.tint, .cta5, main:has(.explore7) + .cta5{ background:none !important; }
+.panel5 .pnl, .hero5 .pnl{ box-shadow:none !important; }
+.panel5 .shp, .panel5 .scrib, .hero6 .scrib, .hero6 .orb{ display:none; }
+.cta5-in{ color:#f6f0e4; background:radial-gradient(closest-side,rgba(13,12,11,.72),rgba(13,12,11,.35) 60%,transparent) !important; }
+.cta5-in p:not(.tag5){ color:#ddd4c4; }
+.cta5-in .btn.white{ background:linear-gradient(135deg,#f0d79a,#c39a4e); color:#1c1a17; }
+.cta5-in .btn.white:hover{ background:#f6e3b4; color:#1c1a17; }
+.tag5, .cta5-in .tag5.light{ color:#e3c27e; }
+.sec5 h2, .cta5 h2, .b6-head h2, .sub5, .lead5{ text-shadow:0 2px 22px rgba(0,0,0,.75); }
+
+/* inner heroes: text left, 3D model right */
+@media (min-width:981px){
+  .panel5 .pnl{ min-height:min(640px,calc(100vh - 150px)); display:flex; align-items:center; padding-top:0; padding-bottom:0; }
+  .panel5 .pnl-txt{ width:min(100% - 56px,var(--wrap)); max-width:none; text-align:left; padding:0; }
+  .panel5 .pnl-txt > *{ max-width:52%; margin-left:0; margin-right:0; }
+  .panel5 .pnl-txt .tag5{ justify-content:flex-start; }
+  .panel5 .pnl h1{ font-size:clamp(2.8rem,5.2vw,5rem); }
+}
+@media (max-width:980px){ .panel5 .pnl{ padding-bottom:330px; } }
+
+/* home: the 3D robot replaces the flat one once it is running */
+.bot7-svg{ transition:opacity .5s; }
+.s3d-on .bot7-svg{ opacity:0; }
+.hero6-txt h1, .sub6{ text-shadow:0 2px 24px rgba(0,0,0,.6); }
+
+/* dark glass cards */
+.ex7, .ex7:first-child, .pc, .tab, .panel, .calc5, .bars5, .tm, .faq5 details, .mods5 li, .cyc{
+  background:linear-gradient(160deg,rgba(43,39,34,.95),rgba(19,18,16,.95)); color:#f6f0e4; border:1px solid rgba(227,194,126,.22);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,240,205,.1); }
+.calc5 .calc-in{ background:none; box-shadow:none; border-color:transparent; }
+.pc.hot{ background:linear-gradient(160deg,#4a3a1c,#1a1713 70%); border-color:#c9a45c; }
+.cy-tab, .cy-art{ background:rgba(255,255,255,.05); color:#f6f0e4; border-color:rgba(227,194,126,.2); }
+.tab[aria-selected="true"], .cy-tab.on{ background:linear-gradient(160deg,#4a3a1c,#231f19); border-color:#c9a45c; }
+.mods5 .mn, .pc-ico, .tab .ti{ background:rgba(227,194,126,.14); color:#f0d79a; }
+.vcard{ background:#24211d; }
+.btn.soft{ background:rgba(227,194,126,.13); color:#f6e3b4; border-color:rgba(227,194,126,.35); }
+.btn.soft:hover{ background:rgba(227,194,126,.24); color:#fff; }
+.role5, .in5, .pc-k, .ex7-go, .ex7-k{ color:#e3c27e; }
+
+/* depth: cards swing in and tilt towards the pointer (scene.js) */
+.ex7s, .pcs, .team5, .vt-row, .bl-plans, .two5, .nx5{ perspective:1100px; }
+.tilt3{ will-change:rotate; }
+@media (prefers-reduced-motion:no-preference){
+  .js .ex7.in, .js .pc.in, .js .tm.in, .js .vcard.in, .js .bars5.in, .js .calc5.in{ animation:swing3 1s cubic-bezier(.2,.7,.2,1) backwards; }
+  @keyframes swing3{ from{ rotate:1 .25 0 32deg; translate:0 50px; } to{ rotate:1 .25 0 0deg; translate:0 0; } }
+}
+@media (prefers-reduced-motion:reduce){ #scene3d{ animation:none; } }
+
+/* fit and finish */
+.skip{ color:#1c1a17; }
+.pnl::after{ display:none !important; }
+.pc.hot .btn.dark{ color:#1c1a17; background:#fff; }
+.pc.hot .btn.dark:hover{ background:#f0d79a; }
+.panel .pill:not(.green), .s-top output, .mc-cap, .bars5 .big5{ color:#f0d79a; }
+.st5.green, .pill.green, .mods5 em.free{ color:#0b5e2c; }
+.bc7 small, .form5 .bl-total b, .form5 a:not(.btn){ color:#80591a; }
+.bl-plan{ background:linear-gradient(160deg,#2b2722,#141311); }
+.bl-plan.on{ background:linear-gradient(160deg,#4a3a1c,#1a1713 75%); }
+.panel5 .pnl-txt .tag5{ margin-bottom:14px; }
+@media (min-width:981px){
+  .panel5 .pnl-txt{ width:min(100% - 80px,var(--wrap)); }
+  .pnl-join{ min-height:760px; align-items:start !important; }
+  .pnl-join .pnl-txt.left{ align-self:start; }
+}
+/* home hero: keep the whole robot and conveyor on the first screen */
+@media (min-width:1101px){
+  .hero6-in{ padding-top:24px; padding-bottom:40px; row-gap:0; }
+  .bot7{ aspect-ratio:400/300; max-width:680px; }
+  .bot7-svg{ width:100%; height:100%; }
+}
+@media (max-width:980px){ .pnl-ok{ padding-bottom:340px !important; } }
+
+.cy-tab.on *{ color:#f0d79a !important; }
+.pill.green, .st5.green{ color:#0b5e2c !important; }
+.bars5 .big5 small{ letter-spacing:0; color:#ddd4c4; }
+.pnl-join .tag5{ margin-bottom:12px; }
+/* soft shade behind text that floats over the model */
+.two5 > .reveal:first-child{ position:relative; }
+.two5 > .reveal:first-child::before{ content:""; position:absolute; inset:-60px -70px; z-index:-1; background:radial-gradient(closest-side,rgba(13,12,11,.88),rgba(13,12,11,.6) 60%,transparent); }
+.lead5, .calc-head7 + *{ color:#e6dece; }
+.calc5 .calc-in{ background:rgba(19,18,16,.9) !important; border:1px solid rgba(227,194,126,.2); }
+@media (min-width:1101px){
+  .bot7 .live-tag{ top:0; left:auto; right:6%; transform:none; }
+  .bc7.c3{ top:44%; } .bc7.c4{ top:50%; } .bc7.c2{ top:22%; }
+  .bot7 .cv6-cap{ margin-top:44px; }
+}
